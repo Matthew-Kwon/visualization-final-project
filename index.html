@@ -37,16 +37,16 @@
   <div id="controls">
     <div class="ctl">
       <div class="presets">
-        <button data-lo="0" data-hi="2">Just a taste <span>0–2 h</span></button>
-        <button data-lo="2" data-hi="5">A few weekends <span>2–20 h</span></button>
-        <button data-lo="5" data-hi="7">A month hooked <span>20–100 h</span></button>
-        <button data-lo="7" data-hi="10">Long haul <span>100 h+</span></button>
+        <button data-from="0" data-to="2">Just a taste <span>0–2 h</span></button>
+        <button data-from="2" data-to="20">A few weekends <span>2–20 h</span></button>
+        <button data-from="20" data-to="100">A month hooked <span>20–100 h</span></button>
+        <button data-from="100" data-to="max">Long haul <span>100 h+</span></button>
       </div>
       <p class="preset-note">How much total time will you put in? Hours are each reviewer's total hours on record for the game, not the length of one session.</p>
       <label>Playtime from <b id="lo-label"></b> to <b id="hi-label"></b></label>
       <div class="dual">
-        <input type="range" id="lo" min="0" max="9" step="1" value="0">
-        <input type="range" id="hi" min="1" max="10" step="1" value="2">
+        <input type="range" id="lo" min="0" max="23" step="1" value="0">
+        <input type="range" id="hi" min="1" max="24" step="1" value="4">
       </div>
     </div>
     <div class="ctl">

@@ -20,6 +20,7 @@ d3.json('data/steam_agg.json').then(data => {
   d3.select('#m-overall').text(pct(meta.overall_rate));
 
   const edgeLabel = i => edges[i] === null ? 'max' : (edges[i] + ' h');
+  const edgeIndex = v => v === 'max' ? edges.length - 1 : edges.indexOf(+v);
   const binRate = (g, lo, hi) => {
     let n = 0, r = 0;
     for (let i = lo; i < hi; i++) { n += g.n[i]; r += g.r[i]; }
@@ -65,13 +66,13 @@ d3.json('data/steam_agg.json').then(data => {
     svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x));
     svg.append('text').attr('class', 'annot').attr('x', W - m.r).attr('y', H - 6).attr('text-anchor', 'end').text('Hours played at review');
     svg.append('text').attr('class', 'annot').attr('x', m.l).attr('y', m.t - 10).text('Axis starts at 50%');
-    const bars = svg.append('g').selectAll('rect').data(overall.map((d, i) => ({ ...d, i }))).join('rect')
+    const bars = svg.append('g').selectAll('rect').data(overall).join('rect')
       .attr('class', 'bar').attr('x', d => x(d.label)).attr('width', x.bandwidth())
       .attr('y', d => y(d.rec / d.n)).attr('height', d => y(0.5) - y(d.rec / d.n))
       .style('cursor', 'pointer')
       .on('mousemove', (e, d) => showTip(e, `<b>${d.label} h</b><br>${pct(d.rec / d.n)} recommend<br>${num(d.n)} reviews`))
       .on('mouseleave', hideTip)
-      .on('click', (e, d) => { rank.setWindow(d.i, d.i + 1); document.getElementById('s3').scrollIntoView({ behavior: 'smooth' }); });
+      .on('click', (e, d) => { rank.setWindow(d.lo, d.hi); document.getElementById('s3').scrollIntoView({ behavior: 'smooth' }); });
     svg.append('g').selectAll('text').data(overall).join('text').attr('class', 'annot').attr('text-anchor', 'middle')
       .attr('x', d => x(d.label) + x.bandwidth() / 2).attr('y', d => y(d.rec / d.n) - 4).text(d => pct0(d.rec / d.n));
     const oy = y(meta.overall_rate);
@@ -79,7 +80,7 @@ d3.json('data/steam_agg.json').then(data => {
     svg.append('text').attr('class', 'annot').attr('x', x(labels[0])).attr('y', oy - 6).attr('fill', '#c2410c')
       .text(`Steam-style overall rate: ${pct(meta.overall_rate)}`);
     return {
-      highlight(lo, hi) { bars.classed('sel', d => d.i >= lo && d.i < hi); }
+      highlight(lo, hi) { bars.classed('sel', d => d.lo < hi && d.hi > lo); }
     };
   }
 
@@ -96,6 +97,9 @@ d3.json('data/steam_agg.json').then(data => {
     d3.select('#titles').selectAll('option').data(games).join('option').attr('value', d => d.t);
 
     const presets = d3.selectAll('.presets button');
+    presets.each(function () { this.dataset.lo = edgeIndex(this.dataset.from); this.dataset.hi = edgeIndex(this.dataset.to); });
+    lo.attr('max', edges.length - 2);
+    hi.attr('max', edges.length - 1);
     let preset = presets.filter(function () { return +this.dataset.lo === +lo.property('value') && +this.dataset.hi === +hi.property('value'); }).node();
 
     function setWindow(a, b, btn = null) { preset = btn; lo.property('value', a); hi.property('value', b); update(); }
