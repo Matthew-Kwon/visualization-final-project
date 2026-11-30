@@ -2,9 +2,8 @@
 *{box-sizing:border-box}
 body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;color:var(--ink);background:var(--bg);line-height:1.55}
 header{max-width:900px;margin:0 auto;padding:48px 24px 8px}
-.kicker{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0}
+.eyebrow{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0}
 h1{font-size:44px;margin:6px 0 0;line-height:1.1}
-.dek{font-size:20px;color:#444;margin:4px 0 0}
 main{max-width:900px;margin:0 auto;padding:0 24px 64px}
 section{margin:40px 0}
 h2{font-size:22px;margin:0 0 6px}
@@ -20,12 +19,27 @@ h3{font-size:17px;margin:18px 0 4px}
 .bar{fill:var(--grey)}
 .bar.hl{fill:var(--accent)}
 .bar.sel{fill:var(--blue)}
-.rbar{fill:var(--blue);opacity:.85}
-.rbar.found{fill:var(--accent);opacity:1}
-.tick-all{stroke:#222;stroke-width:2}
-.rlabel{font-size:12px;fill:#222}
-.rlabel.found{font-weight:700;fill:var(--accent)}
-.rval{font-size:11px;fill:#fff}
+.step rect{stroke:rgba(0,0,0,.12)}
+.step.gold rect{fill:#e2b84a}
+.step.silver rect{fill:#c3c8ce}
+.step.bronze rect{fill:#cf9466}
+.step-num{font-size:34px;font-weight:700;fill:#fff;opacity:.9}
+.podium-base{stroke:#cfc8bb;stroke-width:2}
+.list-rule{stroke:#e6e2da}
+.r{cursor:default}
+.rname{font-size:13px;fill:var(--ink)}
+.r.podium .rname{font-size:15px;font-weight:700}
+.rinfo{font-size:11px;fill:var(--muted)}
+.r.podium .rinfo{font-size:12px}
+.badge{fill:#fff;stroke:#cfc8bb}
+.badge-num{font-size:11px;font-weight:700;fill:var(--ink)}
+.rchg{font-weight:700}
+.rchg.up{fill:#2f7d4f}
+.rchg.down{fill:#b42318}
+.rchg.same{fill:#999}
+.rchg.new{fill:var(--blue)}
+.r.found .rname{fill:var(--accent);font-weight:700}
+.r.found .badge{stroke:var(--accent);stroke-width:2}
 #controls{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:18px;background:#fff;border:1px solid #e3ded4;border-radius:8px;padding:14px 16px;font-size:14px}
 .ctl label{display:block;margin-bottom:6px}
 .ctl input[type=range]{width:100%}

@@ -85,14 +85,21 @@ d3.json('data/steam_agg.json').then(data => {
   }
 
   function drawRank() {
-    const TOP = 15, W = 860, BH = 26, m = { t: 30, r: 60, b: 10, l: 250 };
-    const H = m.t + TOP * BH + m.b;
+    const TOP = 15, W = 860, BASE = 210, LIST_Y = 250, ROW = 34, COLS = 2, COL_W = W / COLS, PER_COL = Math.ceil((TOP - 3) / COLS);
+    const H = LIST_Y + PER_COL * ROW + 10;
+    const steps = [
+      { rank: 2, cx: W / 2 - 230, w: 220, h: 82, cls: 'silver' },
+      { rank: 1, cx: W / 2, w: 230, h: 112, cls: 'gold' },
+      { rank: 3, cx: W / 2 + 230, w: 220, h: 60, cls: 'bronze' }
+    ];
     const svg = d3.select('#rank').append('svg').attr('viewBox', [0, 0, W, H]).attr('width', '100%');
-    const x = d3.scaleLinear().domain([0, 1]).range([m.l, W - m.r]);
-    svg.append('g').attr('class', 'axis gridline').attr('transform', `translate(0,${m.t})`)
-      .call(d3.axisTop(x).ticks(5).tickSize(-(TOP * BH)).tickFormat(pct0));
+    const stepG = svg.append('g').selectAll('g').data(steps).join('g').attr('class', d => `step ${d.cls}`);
+    stepG.append('rect').attr('x', d => d.cx - d.w / 2).attr('y', d => BASE - d.h).attr('width', d => d.w).attr('height', d => d.h).attr('rx', 4);
+    stepG.append('text').attr('class', 'step-num').attr('x', d => d.cx).attr('y', d => BASE - d.h / 2 + 12).attr('text-anchor', 'middle').text(d => d.rank);
+    svg.append('line').attr('class', 'podium-base').attr('x1', W / 2 - 360).attr('x2', W / 2 + 360).attr('y1', BASE).attr('y2', BASE);
+    svg.append('line').attr('class', 'list-rule').attr('x1', 0).attr('x2', W).attr('y1', LIST_Y - 14).attr('y2', LIST_Y - 14);
     const g = svg.append('g');
-    const empty = svg.append('text').attr('class', 'annot').attr('x', W / 2).attr('y', H / 2).attr('text-anchor', 'middle');
+    const empty = svg.append('text').attr('class', 'annot').attr('x', W / 2).attr('y', LIST_Y + 40).attr('text-anchor', 'middle');
     const lo = d3.select('#lo'), hi = d3.select('#hi'), minn = d3.select('#minn'), order = d3.select('#order'), find = d3.select('#find');
     d3.select('#titles').selectAll('option').data(games).join('option').attr('value', d => d.t);
 
@@ -110,6 +117,22 @@ d3.json('data/steam_agg.json').then(data => {
     find.on('input', update);
     presets.on('click', function () { setWindow(+this.dataset.lo, +this.dataset.hi, this); });
 
+    const short = (s, k) => s.length > k ? s.slice(0, k - 1) + '…' : s;
+    const slot = i => {
+      if (i < 3) {
+        const s = steps.find(d => d.rank === i + 1);
+        return { x: s.cx, y: BASE - s.h - 40, podium: true };
+      }
+      const j = i - 3, c = Math.floor(j / PER_COL), r = j % PER_COL;
+      return { x: c * COL_W + 6, y: LIST_Y + r * ROW, podium: false };
+    };
+    const change = d => {
+      if (d.allRank == null) return { txt: 'n/a', cls: 'same' };
+      const k = d.allRank - d.rank;
+      return k > 0 ? { txt: `▲${num(k)}`, cls: 'up' } : k < 0 ? { txt: `▼${num(-k)}`, cls: 'down' } : { txt: '–', cls: 'same' };
+    };
+    const info = d => `${pct0(d.rate)} · ${num(d.n)} reviews`;
+
     function update() {
       const a = +lo.property('value'), b = +hi.property('value'), mn = +minn.property('value'), ord = order.property('value');
       const q = find.property('value').trim().toLowerCase();
@@ -126,6 +149,10 @@ d3.json('data/steam_agg.json').then(data => {
         gain: (p, q2) => d3.descending(p.diff, q2.diff),
         loss: (p, q2) => d3.ascending(p.diff, q2.diff)
       };
+      const allSort = ord === 'bottom'
+        ? (p, q2) => d3.ascending(p.g.rate, q2.g.rate) || d3.descending(p.g.total, q2.g.total)
+        : (p, q2) => d3.descending(p.g.rate, q2.g.rate) || d3.descending(p.g.total, q2.g.total);
+      elig.slice().sort(allSort).forEach((d, i) => { d.allRank = i + 1; });
       elig.sort(sorters[ord]);
       elig.forEach((d, i) => { d.rank = i + 1; });
       let shown = elig.slice(0, TOP);
@@ -139,28 +166,40 @@ d3.json('data/steam_agg.json').then(data => {
       d3.select('#rank-status').text(`${num(elig.length)} games have at least ${mn} reviews between ${edgeLabel(a)} and ${edgeLabel(b)}.${foundMsg}${notFoundMsg}`);
       empty.text(elig.length ? '' : 'No game has enough reviews in this window. Lower the minimum or widen the window.');
 
-      const yPos = (d, i) => m.t + i * BH;
+      shown.forEach((d, i) => { d.slot = slot(i); d.chg = change(d); });
       const t = svg.transition().duration(750).ease(d3.easeCubicInOut);
       g.selectAll('g.r').data(shown, d => d.g.id).join(
         enter => {
-          const e = enter.append('g').attr('class', 'r').attr('transform', (d, i) => `translate(0,${H + 10})`).style('opacity', 0);
-          e.append('rect').attr('class', 'rbar').attr('x', x(0)).attr('y', 3).attr('height', BH - 6).attr('width', 0);
-          e.append('line').attr('class', 'tick-all').attr('y1', 1).attr('y2', BH - 1);
-          e.append('text').attr('class', 'rlabel').attr('x', m.l - 8).attr('y', BH / 2 + 4).attr('text-anchor', 'end');
-          e.append('text').attr('class', 'rval').attr('y', BH / 2 + 4).attr('text-anchor', 'end');
+          const e = enter.append('g').attr('class', 'r')
+            .attr('transform', d => `translate(${d.slot.x},${d.slot.y + 24})`).style('opacity', 0);
+          e.append('circle').attr('class', 'badge').attr('r', 11).attr('cx', 12).attr('cy', 0);
+          e.append('text').attr('class', 'badge-num').attr('x', 12).attr('y', 4).attr('text-anchor', 'middle');
+          e.append('text').attr('class', 'rname');
+          const s = e.append('text').attr('class', 'rinfo');
+          s.append('tspan').attr('class', 'rstat');
+          s.append('tspan').attr('class', 'rchg').attr('dx', 8);
           return e;
         },
         update => update,
-        exit => exit.transition(t).style('opacity', 0).attr('transform', `translate(0,${H + 10})`).remove()
+        exit => exit.transition(t).style('opacity', 0).attr('transform', d => `translate(${d.slot.x},${d.slot.y + 24})`).remove()
       )
-        .on('mousemove', (e, d) => showTip(e, `<b>${d.g.t}</b><br>#${d.rank} in this window<br>${edgeLabel(a)}–${edgeLabel(b)}: ${pct(d.rate)} (${num(d.r)} of ${num(d.n)})<br>All hours: ${pct(d.g.rate)} (${num(d.g.total)} reviews)<br>Difference: ${d.diff >= 0 ? '+' : ''}${d3.format('.1f')(d.diff * 100)} pts`))
+        .classed('podium', d => d.slot.podium)
+        .classed('found', d => d === found)
+        .on('mousemove', (e, d) => showTip(e, `<b>${d.g.t}</b><br>#${d.rank} in this window${d.allRank != null ? `, was #${d.allRank} across all hours` : ', no all-hours rank'}<br>${edgeLabel(a)}–${edgeLabel(b)}: ${pct(d.rate)} (${num(d.r)} of ${num(d.n)})<br>All hours: ${pct(d.g.rate)} (${num(d.g.total)} reviews)<br>Difference: ${d.diff >= 0 ? '+' : ''}${d3.format('.1f')(d.diff * 100)} pts`))
         .on('mouseleave', hideTip)
         .call(sel => {
-          sel.transition(t).style('opacity', 1).attr('transform', (d, i) => `translate(0,${yPos(d, i)})`);
-          sel.select('rect').classed('found', d => d === found).transition(t).attr('width', d => x(d.rate) - x(0));
-          sel.select('line').transition(t).attr('x1', d => x(d.g.rate)).attr('x2', d => x(d.g.rate));
-          sel.select('.rlabel').classed('found', d => d === found).text(d => `${d.rank}. ${d.g.t.length > 32 ? d.g.t.slice(0, 31) + '…' : d.g.t}`);
-          sel.select('.rval').text(d => pct0(d.rate)).transition(t).attr('x', d => Math.max(x(d.rate) - 5, x(0) + 30));
+          sel.transition(t).style('opacity', 1).attr('transform', d => `translate(${d.slot.x},${d.slot.y})`);
+          sel.select('.badge').transition(t).style('opacity', d => d.slot.podium ? 0 : 1);
+          sel.select('.badge-num').text(d => d.rank).transition(t).style('opacity', d => d.slot.podium ? 0 : 1);
+          sel.select('.rname')
+            .attr('text-anchor', d => d.slot.podium ? 'middle' : 'start')
+            .text(d => short(d.g.t, d.slot.podium ? 26 : 30))
+            .transition(t).attr('x', d => d.slot.podium ? 0 : 30).attr('y', d => d.slot.podium ? 0 : -1);
+          sel.select('.rinfo')
+            .attr('text-anchor', d => d.slot.podium ? 'middle' : 'start')
+            .transition(t).attr('x', d => d.slot.podium ? 0 : 30).attr('y', d => d.slot.podium ? 18 : 13);
+          sel.select('.rstat').text(info);
+          sel.select('.rchg').attr('class', d => `rchg ${d.chg.cls}`).text(d => d.chg.txt);
         });
     }
     update();

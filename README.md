@@ -1,3 +1,3 @@
-# Hours Don't Lie? What Playtime Reveals About Steam Recommendations
+# Same Game, Different Hours: How Steam's top-recommended games change with reviewers' total playtime
 
-DSC 209R Final Project, initial prototype. Hyungwoo Kwon (solo).
+DSC 209R Final Project. Hyungwoo Kwon (solo).

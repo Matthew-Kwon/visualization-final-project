@@ -3,37 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hours Don't Lie? What Playtime Reveals About Steam Recommendations</title>
+<title>Same Game, Different Hours: How Steam's top-recommended games change with reviewers' total playtime</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
-  <p class="kicker">DSC 209R Final Project · Initial Prototype · Hyungwoo Kwon</p>
-  <h1>Hours Don't Lie?</h1>
-  <p class="dek">What playtime reveals about Steam recommendations</p>
+  <p class="eyebrow">DSC 209R Final Project · Hyungwoo Kwon</p>
+  <h1>How Steam's top-recommended games change with reviewers' total playtime</h1>
 </header>
 
 <main>
 <section id="hook">
-  <p class="lead">Every game on Steam shows one number: the share of reviewers who recommend it. In our sample of 1,000,000 reviews, that number is 85.9%. But that single number mixes people who quit after 40 minutes with people who stayed for 400 hours, and the two groups often disagree. How much does the verdict depend on how long the reviewer played, and what does that mean for the number you see?</p>
+  <p class="lead">Every game on Steam shows one recommendation rate, 85.9% across our 1,000,000 sampled reviews. But reviewers put in very different amounts of time: some stop after 40 minutes, others stay for 400 hours. If you only listen to reviewers who spent a similar total amount of time on a game, do the same games still come out on top?</p>
 </section>
 
 <section id="s1">
-  <h2>1. Most reviews come after hours of play, but not all</h2>
-  <p>Each bar counts reviews by how long the reviewer had played. The x-axis is logarithmic. Hover a bar to see its count.</p>
+  <h2>1. Reviewers put in very different amounts of time</h2>
+  <p>Each bar counts reviews by the reviewer's total hours on the game. The x-axis is logarithmic. Hover a bar to see its count.</p>
   <div id="hist" class="chart"></div>
 </section>
 
 <section id="s2">
-  <h2>2. Recommendation rises with playtime, then levels off</h2>
-  <p>Recommendation rate for every playtime group. The dashed line is the single rate Steam would show. Hover a bar for the exact rate and review count; click a bar to use that range in the ranking below.</p>
+  <h2>2. Reviewers with more total hours recommend more often</h2>
+  <p>Recommendation rate for every playtime group. The dashed line is the single rate Steam would show. Hover a bar for the exact rate and review count, click a bar to use that range in the ranking below. This does not mean playing longer makes people like a game but players who like it keep playing.</p>
   <div id="rate" class="chart"></div>
 </section>
 
 <section id="s3">
   <h2>3. Re-rank games by who is reviewing</h2>
-  <p>Pick a playtime window. Games with enough reviews in that window are re-ranked by their recommendation rate, and the bars slide into their new order. The black tick on each bar is the game's all-hours rate, so you can see who gains and who loses when only short or long sessions count.</p>
+  <p>Pick a playtime window. Games with enough reviews in that window are re-ranked by their recommendation rate, and the games move into their new places. The top three stand on the podium and ranks 4–15 are listed below it; each entry shows its rate and review count in this window, and an ▲ or ▼ marks how many places the game moved relative to its all-hours rank among the same eligible games, so you can see who gains and who loses when only reviewers with short or long total playtime count.</p>
   <div id="controls">
     <div class="ctl">
       <div class="presets">
@@ -68,22 +67,35 @@
   </div>
   <p id="rank-status" class="status"></p>
   <div id="rank" class="chart"></div>
-  <p class="note">Caveat: the data does not say whether hours reflect playtime at the time of the review or total playtime, so part of the higher recommendation rate among long-play reviewers may come from satisfied players continuing to play after reviewing.</p>
 </section>
 
 <section id="writeup">
-  <h2>Prototype write-up</h2>
-  <h3>What I have done so far</h3>
-  <p>The goal is not to argue that long-play reviews should count more, but to show that the single rate hides how much the verdict depends on the reviewer's playtime. I sampled Steam users at random (seed 209) from the public Kaggle dataset "Game Recommendations on Steam" by Anton Kozyriev and kept all of their reviews, which gives 1,000,000 reviews from 336,675 users on 22,146 games. I wrote a Python preprocessing script that groups every review into ten playtime bins and stores, for each game with at least 150 sampled reviews, the number of reviews and recommendations in each bin, so the page loads a single small JSON file instead of the raw 2 GB CSV. The page opens with a hook that questions the single recommendation rate Steam shows for each game, followed by a log-scale histogram of reviewer playtime and a bar chart of the recommendation rate for each playtime group against the overall rate. The main interactive view re-ranks games by their recommendation rate within a playtime window chosen with a two-handle slider, with a minimum-review threshold, sort options, a game search box, and animated bar transitions. The views are linked, so clicking a bar in the recommendation-rate chart sets the ranking window to that playtime group, and every chart has hover tooltips with exact counts and rates.</p>
-  <h3>The most challenging part</h3>
-  <p>The hardest design problem is small samples: when the playtime window is narrow, many games have only a handful of reviews, and a game with 3 out of 3 positive reviews would look better than one with 950 out of 1,000. Right now I handle this with a minimum-review slider, but I still need to decide whether to show uncertainty directly. One option is to rank games by a lower confidence bound instead of the raw rate. Another is to draw confidence intervals so readers can see which differences are reliable.</p>
-  <h3>Next step</h3>
+  <h2>Write-up</h2>
+  <h3>Question</h3>
+  <p>Steam shows one recommendation rate per game, but the people behind that number put in very different amounts of time. This project asks a narrower question: if you only listen to reviewers who spent a similar total amount of time on a game, do different games come out on top? The goal is to observe how the ranking changes across playtime groups (not to claim that playtime causes reviewers to like a game).</p>
+  <h3>Data</h3>
+  <p>I sampled Steam users at random from the Kaggle dataset "Game Recommendations on Steam" by Anton Kozyriev and kept all of their reviews: 1,000,000 reviews from 336,675 users on 22,146 games (2010-10-20 to 2022-12-31). A Python script counts reviews and recommendations for every game with at least 150 sampled reviews (1,114 games) in 24 playtime bins, from 0–0.5 h up to 750 h and more, so the page loads one small JSON file instead of the 2 GB CSV. No reviews are dropped for being too long or too short; every review falls into exactly one bin.</p>
+  <h3>What the page shows</h3>
+  <ol>
+    <li>A log-scale histogram of reviewer playtime.</li>
+    <li>The recommendation rate for each playtime group against the overall rate of 85.9%. The rate climbs from about 55% under 30 minutes to about 90% between 30 and 150 hours, then eases to about 86–88% beyond 300 hours.</li>
+    <li>The main view re-ranks games within a playtime window chosen with a two-handle slider that snaps to the 24 bins. Four presets (Just a taste 0–2 h, A few weekends 2–20 h, A month hooked 20–100 h, Long haul 100 h+) jump to common ranges. A minimum-review threshold, sort options, game search, animated transitions, tooltips and linked clicks from chart 2 support exploration.</li>
+  </ol>
+  <h3>Finding</h3>
+  <p>The rankings change a lot. The top 10 for "Just a taste" and the top 10 for "Long haul" share no games, and moving the boundaries (0–1 h, 0–5 h, 50 h+, 200 h+) still leaves at most one game in common. The #1 game is Zup! for 0–2 h, Stacklands for 2–20 h, ULTRAKILL for 20–100 h and Portal 2 for 100 h+ (But if I put minimum reviews in window to different numbers, the rankings change a lot too).</p>
+  <h3>What this data cannot tell us</h3>
   <ul>
-    <li>The current playtime bins are too coarse. I will switch to the finest playtime unit in the data so the ranking updates immediately for any playtime window the reader chooses.</li>
-    <li>Sorting by highest rated puts almost every game at 100%, which says nothing meaningful, so I need to rethink that view.</li>
-    <li>I will group games into categories such as genre or type to show how review patterns differ across kinds of games.</li>
+    <li><strong>Reviewers, not players.</strong> The rate is the share of reviewers who recommend a game. Players who never wrote a review are not in the data, and the dataset has no count of how many people played each game, so the share of all players who would recommend it cannot be computed. People who write reviews are likely more engaged than average, and Steam only offers recommend or not recommend, so rates run high.</li>
+    <li><strong>Total hours, not session length.</strong> Hours are the reviewer's total hours on the game, so a game that ranks well for 2–20 h is one that people who spent 2–20 h in total liked, not a game that suits a 3-hour weekend session. The right way to read a window is as a total time budget: pick the one that matches how many hours you plan to give a game overall.</li>
+    <li><strong>Timing of the hours.</strong> The data does not say whether hours were recorded at review time or later. If satisfied players kept playing after reviewing, long-play groups would look more positive than they were when they reviewed.</li>
+    <li><strong>Direction of the link.</strong> Players who like a game keep playing, and players who dislike it stop, so the rise in recommendation with playtime does not mean that playing longer makes people like a game more.</li>
+    <li><strong>The low rate under 2 hours.</strong> Steam allows refunds under 2 hours of play, which may explain part of the low rate there, but the rate rises smoothly from 0 h rather than jumping at 2 h, so the data cannot confirm this.</li>
+    <li><strong>Small samples and ties.</strong> In narrow windows many games have few reviews, and many reach exactly 100%. Ties are broken by review count, so in the three longer presets the #1 game is the most-reviewed game with a perfect score. The minimum-review slider limits but does not remove this.</li>
+    <li><strong>Capped hours.</strong> Hours are capped at 999.9 in the source data.</li>
   </ul>
-  <p class="note">Data: Kaggle, "Game Recommendations on Steam" (Anton Kozyriev), recommendations.csv and games.csv; random user sample of 1,000,000 reviews (2010-10-20 to 2022-12-31). Hours are capped at 999.9 in the source data. Built with D3.js v7.</p>
+  <h3>Design decisions</h3>
+  <p>Chart 2 keeps 10 coarse bars because 24 bars would make the labels overlap, while the ranking uses the 24 fine bins; clicking a coarse bar sets the slider to its exact range. Presets are labeled in total hours to avoid the session-length reading. The ranking uses a podium for the top three and a list for ranks 4–15 instead of bars, because many games reach 100% and equal bars carry no information; ties at 100% are broken by review count. Each entry's ▲ or ▼ marker shows how many places the game moved relative to its all-hours rank among the same eligible games, so readers can see how far a game climbed or dropped in the chosen window.</p>
+  <p class="note">Data: Kaggle, "Game Recommendations on Steam" (Anton Kozyriev), recommendations.csv and games.csv.</p>
 </section>
 </main>
 <div id="tooltip" class="hidden"></div>
