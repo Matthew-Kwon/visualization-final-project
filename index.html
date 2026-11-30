@@ -26,7 +26,7 @@
 
 <section id="s2">
   <h2>2. Reviewers with more total hours recommend more often</h2>
-  <p>Recommendation rate for every playtime group. The dashed line is the single rate Steam would show. Hover a bar for the exact rate and review count, click a bar to use that range in the ranking below. This does not mean playing longer makes people like a game but players who like it keep playing.</p>
+  <p>Recommendation rate for every playtime group. The dashed line is the single rate Steam would show. Hover a bar for the exact rate and review count, click a bar to use that range in the ranking below. This does not mean playing longer makes people like a game, but that players who like it keep playing.</p>
   <div id="rate" class="chart"></div>
 </section>
 
@@ -78,11 +78,11 @@
   <h3>What the page shows</h3>
   <ol>
     <li>A log-scale histogram of reviewer playtime.</li>
-    <li>The recommendation rate for each playtime group against the overall rate of 85.9%. The rate climbs from about 55% under 30 minutes to about 90% between 30 and 150 hours, then eases to about 86–88% beyond 300 hours.</li>
+    <li>The recommendation rate for each playtime group against the overall rate of 85.9%. The rate climbs from 57% under 1 hour to about 90% between 30 and 150 hours, then eases to about 86–88% beyond 300 hours.</li>
     <li>The main view re-ranks games within a playtime window chosen with a two-handle slider that snaps to the 24 bins. Four presets (Just a taste 0–2 h, A few weekends 2–20 h, A month hooked 20–100 h, Long haul 100 h+) jump to common ranges. A minimum-review threshold, sort options, game search, animated transitions, tooltips and linked clicks from chart 2 support exploration.</li>
   </ol>
   <h3>Finding</h3>
-  <p>The rankings change a lot. The top 10 for "Just a taste" and the top 10 for "Long haul" share no games, and moving the boundaries (0–1 h, 0–5 h, 50 h+, 200 h+) still leaves at most one game in common. The #1 game is Zup! for 0–2 h, Stacklands for 2–20 h, ULTRAKILL for 20–100 h and Portal 2 for 100 h+ (But if I put minimum reviews in window to different numbers, the rankings change a lot too).</p>
+  <p>The rankings change a lot. The top 10 for "Just a taste" and the top 10 for "Long haul" share no games, and moving the boundaries (0–1 h, 0–5 h, 50 h+, 200 h+) still leaves at most one game in common. The #1 game is Zup! for 0–2 h, Stacklands for 2–20 h, ULTRAKILL for 20–100 h and Portal 2 for 100 h+. The #1 game also changes if you raise the minimum-review threshold.</p>
   <h3>What this data cannot tell us</h3>
   <ul>
     <li><strong>Reviewers, not players.</strong> The rate is the share of reviewers who recommend a game. Players who never wrote a review are not in the data, and the dataset has no count of how many people played each game, so the share of all players who would recommend it cannot be computed. People who write reviews are likely more engaged than average, and Steam only offers recommend or not recommend, so rates run high.</li>
@@ -96,6 +96,8 @@
   <h3>Design decisions</h3>
   <p>Chart 2 keeps 10 coarse bars because 24 bars would make the labels overlap, while the ranking uses the 24 fine bins; clicking a coarse bar sets the slider to its exact range. Presets are labeled in total hours to avoid the session-length reading. The ranking uses a podium for the top three and a list for ranks 4–15 instead of bars, because many games reach 100% and equal bars carry no information; ties at 100% are broken by review count. Each entry's ▲ or ▼ marker shows how many places the game moved relative to its all-hours rank among the same eligible games, so readers can see how far a game climbed or dropped in the chosen window.</p>
   <p class="note">Data: Kaggle, "Game Recommendations on Steam" (Anton Kozyriev), recommendations.csv and games.csv.</p>
+  <h3>Takeaway</h3>
+  <p>The one thing to take away is that Steam's single recommendation rate hides a ranking that depends on how much total time reviewers put in. This page shows that directly: change the playtime window, and the podium changes with it. The top 10 for a 0–2 hour budget and a 100 hour+ budget share no games. That is an observation about reviewers, not a claim that playtime causes people to like a game.</p>
 </section>
 </main>
 <div id="tooltip" class="hidden"></div>

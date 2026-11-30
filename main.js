@@ -42,7 +42,7 @@ d3.json('data/steam_agg.json').then(data => {
     svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`)
       .call(d3.axisBottom(x).tickValues([1, 2, 5, 10, 20, 50, 100, 200, 500, 1000]).tickFormat(d3.format('~g')));
     svg.append('text').attr('class', 'annot').attr('x', W - m.r).attr('y', H - 6).attr('text-anchor', 'end')
-      .text('Hours played at review (log scale; under 1 h grouped at 1 h)');
+      .text("Reviewer's total hours on the game (log scale; under 1 h grouped at 1 h)");
     svg.append('g').selectAll('rect').data(bins).join('rect')
       .attr('class', 'bar').attr('x', d => x(d.x0) + 0.5).attr('width', d => Math.max(0, x(d.x1) - x(d.x0) - 1))
       .attr('y', d => y(d.c)).attr('height', d => y(0) - y(d.c))
@@ -64,7 +64,7 @@ d3.json('data/steam_agg.json').then(data => {
     svg.append('g').attr('class', 'axis gridline').attr('transform', `translate(${m.l},0)`)
       .call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(pct0));
     svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x));
-    svg.append('text').attr('class', 'annot').attr('x', W - m.r).attr('y', H - 6).attr('text-anchor', 'end').text('Hours played at review');
+    svg.append('text').attr('class', 'annot').attr('x', W - m.r).attr('y', H - 6).attr('text-anchor', 'end').text("Reviewer's total hours on the game");
     svg.append('text').attr('class', 'annot').attr('x', m.l).attr('y', m.t - 10).text('Axis starts at 50%');
     const bars = svg.append('g').selectAll('rect').data(overall).join('rect')
       .attr('class', 'bar').attr('x', d => x(d.label)).attr('width', x.bandwidth())
