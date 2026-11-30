@@ -36,16 +36,17 @@
   <p>Pick a playtime window. Games with enough reviews in that window are re-ranked by their recommendation rate, and the bars slide into their new order. The black tick on each bar is the game's all-hours rate, so you can see who gains and who loses when only short or long sessions count.</p>
   <div id="controls">
     <div class="ctl">
+      <div class="presets">
+        <button data-lo="0" data-hi="2">Just a taste <span>0–2 h</span></button>
+        <button data-lo="2" data-hi="5">A few weekends <span>2–20 h</span></button>
+        <button data-lo="5" data-hi="7">A month hooked <span>20–100 h</span></button>
+        <button data-lo="7" data-hi="10">Long haul <span>100 h+</span></button>
+      </div>
+      <p class="preset-note">How much total time will you put in? Hours are each reviewer's total hours on record for the game, not the length of one session.</p>
       <label>Playtime from <b id="lo-label"></b> to <b id="hi-label"></b></label>
       <div class="dual">
         <input type="range" id="lo" min="0" max="9" step="1" value="0">
         <input type="range" id="hi" min="1" max="10" step="1" value="2">
-      </div>
-      <div class="presets">
-        <button data-lo="0" data-hi="2">First 2 hours</button>
-        <button data-lo="0" data-hi="3">Under 5 h</button>
-        <button data-lo="6" data-hi="10">50 h and more</button>
-        <button data-lo="0" data-hi="10">All hours</button>
       </div>
     </div>
     <div class="ctl">
@@ -67,6 +68,7 @@
   </div>
   <p id="rank-status" class="status"></p>
   <div id="rank" class="chart"></div>
+  <p class="note">Caveat: the data does not say whether hours reflect playtime at the time of the review or total playtime, so part of the higher recommendation rate among long-play reviewers may come from satisfied players continuing to play after reviewing.</p>
 </section>
 
 <section id="writeup">

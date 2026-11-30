@@ -95,13 +95,16 @@ d3.json('data/steam_agg.json').then(data => {
     const lo = d3.select('#lo'), hi = d3.select('#hi'), minn = d3.select('#minn'), order = d3.select('#order'), find = d3.select('#find');
     d3.select('#titles').selectAll('option').data(games).join('option').attr('value', d => d.t);
 
-    function setWindow(a, b) { lo.property('value', a); hi.property('value', b); update(); }
-    lo.on('input', () => { if (+lo.property('value') >= +hi.property('value')) hi.property('value', +lo.property('value') + 1); update(); });
-    hi.on('input', () => { if (+hi.property('value') <= +lo.property('value')) lo.property('value', +hi.property('value') - 1); update(); });
+    const presets = d3.selectAll('.presets button');
+    let preset = presets.filter(function () { return +this.dataset.lo === +lo.property('value') && +this.dataset.hi === +hi.property('value'); }).node();
+
+    function setWindow(a, b, btn = null) { preset = btn; lo.property('value', a); hi.property('value', b); update(); }
+    lo.on('input', () => { preset = null; if (+lo.property('value') >= +hi.property('value')) hi.property('value', +lo.property('value') + 1); update(); });
+    hi.on('input', () => { preset = null; if (+hi.property('value') <= +lo.property('value')) lo.property('value', +hi.property('value') - 1); update(); });
     minn.on('input', update);
     order.on('change', update);
     find.on('input', update);
-    d3.selectAll('.presets button').on('click', function () { setWindow(+this.dataset.lo, +this.dataset.hi); });
+    presets.on('click', function () { setWindow(+this.dataset.lo, +this.dataset.hi, this); });
 
     function update() {
       const a = +lo.property('value'), b = +hi.property('value'), mn = +minn.property('value'), ord = order.property('value');
@@ -109,7 +112,7 @@ d3.json('data/steam_agg.json').then(data => {
       d3.select('#lo-label').text(edgeLabel(a));
       d3.select('#hi-label').text(edgeLabel(b));
       d3.select('#minn-label').text(mn);
-      d3.selectAll('.presets button').classed('on', function () { return +this.dataset.lo === a && +this.dataset.hi === b; });
+      presets.classed('on', function () { return this === preset; }).attr('aria-pressed', function () { return this === preset; });
       rateChart.highlight(a, b);
       const elig = games.map(gm => ({ ...binRate(gm, a, b), g: gm })).filter(d => d.n >= mn);
       elig.forEach(d => { d.diff = d.rate - d.g.rate; });
